@@ -35,7 +35,7 @@ const PLACES_CENTRE = {
   2: [[6.45,8.62],[7,8.62],[7.55,8.62],[8.1,8.62]], 3: [[8.62,6.45],[8.62,7],[8.62,7.55],[8.62,8.1]]
 };
 
-const CASES_DEPART = new Set([0, 13, 26, 39]);
+const PROPRIO_DEPART = { 0: 0, 13: 1, 26: 2, 39: 3 };
 
 // !fiab : Tirage sans biais modulo via crypto.getRandomValues
 function deAleatoire() {
@@ -65,10 +65,14 @@ const pionsSurCouloir = (p, proprio, rang) => p.filter(x =>
 const restants = (p, j) => p.filter(x => x.joueur === j && x.zone !== 'fini').length;
 
 function estBarrage(p, pos, sauf = -1) {
-  // !fiab : Règle 10, pas de barrage sur une case de départ
-  if (CASES_DEPART.has(pos)) return null;
+  // !fiab : Règle 10, barrage autorisé sur son propre départ, interdit sur un départ adverse
+  const proprioDepart = PROPRIO_DEPART[pos];
   const compte = {};
-  for (const x of pionsSurPiste(p, pos)) if (x.joueur !== sauf) compte[x.joueur] = (compte[x.joueur] || 0) + 1;
+  for (const x of pionsSurPiste(p, pos)) {
+    if (x.joueur === sauf) continue;
+    if (proprioDepart !== undefined && x.joueur !== proprioDepart) continue;
+    compte[x.joueur] = (compte[x.joueur] || 0) + 1;
+  }
   for (const [j, n] of Object.entries(compte)) if (n >= 2) return { joueur: Number(j), n };
   return null;
 }
