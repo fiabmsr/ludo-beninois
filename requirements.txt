@@ -1,0 +1,2 @@
+# !fiab : Version stable exacte vérifiée sur PyPI
+aiohttp==3.14.5

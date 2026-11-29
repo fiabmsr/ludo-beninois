@@ -1,0 +1,14 @@
+# !fiab : Fichiers Python et environnement virtuel
+__pycache__/
+*.pyc
+.env/
+.venv/
+venv/
+
+# !fiab : Fichiers temporaires et état runtime CLI
+.etat_serveur.json
+.etat_serveur.json.tmp
+
+# !fiab : Garder uniquement README.md en public, ignorer les autres notes .md
+*.md
+!README.md

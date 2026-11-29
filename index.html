@@ -1,0 +1,134 @@
+<!-- !fiab : Ludo Béninois -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ludo Béninois</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="app-corps">
+  <header class="barre-haut">
+    <div class="marque">
+      <span class="titre-app">Ludo Béninois</span>
+      <a href="https://fiab.website" target="_blank" rel="noopener noreferrer" class="lien-auteur">par Ives FASSINOU</a>
+    </div>
+    <nav class="actions-barre" aria-label="Actions du jeu">
+      <button id="btnConfigurer" type="button" class="btn-barre btn-barre-primaire" title="Nouvelle partie" aria-label="Nouvelle partie">
+        <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <span class="libelle-btn">Nouvelle partie</span>
+      </button>
+      <button id="btnHistorique" type="button" class="btn-barre" title="Historique" aria-label="Historique">
+        <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span class="libelle-btn">Historique</span>
+      </button>
+      <button id="btnRegles" type="button" class="btn-barre" title="Règles" aria-label="Règles">
+        <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+        <span class="libelle-btn">Règles</span>
+      </button>
+      <button id="btnSon" type="button" class="btn-barre" title="Son" aria-label="Son">
+        <span id="iconeSon">
+          <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+        </span>
+        <span id="libelleSon" class="libelle-btn">Son</span>
+      </button>
+    </nav>
+  </header>
+
+  <div class="barre-statut" role="status" aria-live="polite">
+    <span id="pastilleStatut" class="pastille" data-couleur="3"></span>
+    <span id="messageTour" class="message-tour"></span>
+  </div>
+
+  <main class="zone-jeu">
+    <div id="sceneJeu" class="scene-jeu" data-actif="3">
+      <div id="coin-0" class="coin-joueur" data-couleur="0"></div>
+      <div id="coin-1" class="coin-joueur aligne-droite" data-couleur="1"></div>
+      <div id="zoneDes" class="boite-des" data-couleur="3"></div>
+      <div id="cadrePlateau" class="cadre-plateau">
+        <canvas id="toile" class="toile-plateau"></canvas>
+      </div>
+      <div id="coin-3" class="coin-joueur" data-couleur="3"></div>
+      <div id="coin-2" class="coin-joueur aligne-droite" data-couleur="2"></div>
+    </div>
+  </main>
+
+  <div id="modaleConfig" data-modale="config" class="modale">
+    <div class="modale-carte">
+      <div class="modale-entete">
+        <h2 class="modale-titre">Configurer la partie</h2>
+        <button id="btnFermerConfig" type="button" class="btn-fermer cache" title="Fermer" aria-label="Fermer">
+          <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modale-corps">
+        <div class="onglets">
+          <button id="tabIA" type="button" class="onglet actif">Avec IA</button>
+          <button id="tabAmis" type="button" class="onglet">Avec amis</button>
+          <button id="tabEnLigne" type="button" class="onglet">En ligne</button>
+        </div>
+        <div id="corpsConfig"></div>
+      </div>
+      <div class="modale-pied">
+        Fait par <a href="https://fiab.website" target="_blank" rel="noopener noreferrer">Ives FASSINOU</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modaleHistorique" data-modale="historique" class="modale cache">
+    <div class="modale-carte">
+      <div class="modale-entete">
+        <h2 class="modale-titre">Historique de la partie</h2>
+        <button id="btnFermerHist" type="button" class="btn-fermer" title="Fermer" aria-label="Fermer">
+          <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="listeHistorique" class="modale-corps liste-historique"></div>
+    </div>
+  </div>
+
+  <div id="modaleRegles" data-modale="regles" class="modale cache">
+    <div class="modale-carte modale-large">
+      <div class="modale-entete">
+        <h2 class="modale-titre">Les 12 règles du Ludo béninois</h2>
+        <button id="btnFermerRegles" type="button" class="btn-fermer" title="Fermer" aria-label="Fermer">
+          <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modale-corps">
+        <ol class="liste-regles">
+          <li><b>Configuration :</b> 2 dés par tour, 1 maison (4 pions) par joueur.</li>
+          <li><b>Sortie :</b> uniquement sur un 6.</li>
+          <li><b>Déplacement :</b> les 2 dés sur un même pion ou deux pions différents.</li>
+          <li><b>Double 6 :</b> lancer bonus. Trois doubles 6 de suite annulent le tour.</li>
+          <li><b>Prisonnier :</b> le pion gagné va chez le gagnant (6 pour rapatrier, puis 6 pour sortir).</li>
+          <li><b>Deux dés en capture :</b> impossible de capturer si l'autre dé n'est pas jouable.</li>
+          <li><b>Capture par derrière :</b> uniquement pour gagner (1 dé ou somme des 2 dés). Un pion qui avance ne peut pas reculer au même tour, sauf s'il vient juste de sortir sur 6.</li>
+          <li><b>Couloir adverse :</b> incursion possible pour capturer. Double 6 requis pour sortir, fin du tour sans bonus.</li>
+          <li><b>Aucune case sûre :</b> pas d'étoile refuge sur le parcours.</li>
+          <li><b>Barrages :</b> 2 pions ou plus de même couleur bloquent, sauf sur la case de départ.</li>
+          <li><b>Casser un barrage pile :</b> double 6 puis lancer suivant pile pour 2 pions, trois 6 puis dernier dé pile pour 3 pions.</li>
+          <li><b>Arrivée :</b> compte exact sur au moins un dé. S'il ne reste que le dernier pion, l'autre dé est ignoré.</li>
+        </ol>
+      </div>
+      <div class="modale-pied">
+        Fait par <a href="https://fiab.website" target="_blank" rel="noopener noreferrer">Ives FASSINOU</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modaleVictoire" data-modale="victoire" class="modale cache">
+    <div class="modale-carte modale-etroite">
+      <h2 id="titreVictoire" class="titre-victoire">Victoire</h2>
+      <p class="texte-victoire">Les 4 pions sont rentrés au centre.</p>
+      <button id="btnRejouerFin" type="button" class="btn-principal">Nouvelle partie</button>
+    </div>
+  </div>
+
+  <script src="/static/js/regles.js"></script>
+  <script src="/static/js/plateau.js"></script>
+  <script src="/static/js/reseau.js"></script>
+  <script src="/static/js/ui.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

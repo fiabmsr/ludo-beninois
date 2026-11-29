@@ -1,0 +1,14 @@
+# !fiab : Fichiers exclus du build Docker
+.env
+.venv
+venv
+__pycache__
+*.pyc
+.git
+.gitignore
+.etat_serveur.json
+.etat_serveur.json.tmp
+tests
+*.md
+Dockerfile
+docker-compose.yml

@@ -1,0 +1,1077 @@
+/* !fiab : Styles Ludo Béninois */
+
+:root {
+  --fond-page: #f4f4f2;
+  --surface: #ffffff;
+  --surface-alt: #f8f8f7;
+  --bordure: #dcdcd9;
+  --bordure-forte: #a1a1aa;
+  --texte: #18181b;
+  --texte-secondaire: #52525b;
+  --texte-discret: #71717a;
+  --cadre-plateau: #cc2900;
+  --cadre-survol: #a82200;
+  --de-six: #dc2626;
+  --halo-capture: #dc2626;
+  --couleur-vert: #00a600;
+  --couleur-vert-clair: #dcfce7;
+  --couleur-jaune: #facc15;
+  --couleur-jaune-bord: #ca8a04;
+  --couleur-jaune-clair: #fef9c3;
+  --couleur-bleu: #0066ff;
+  --couleur-bleu-clair: #dbeafe;
+  --couleur-rouge: #e60000;
+  --couleur-rouge-clair: #fee2e2;
+  --inactif: #efefec;
+  --ligne-grille: #111111;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--fond-page);
+  color: var(--texte);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--texte);
+  outline-offset: 2px;
+}
+
+.cache {
+  display: none !important;
+}
+
+/* !fiab : Hauteur de page */
+.app-corps {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* !fiab : Barre du haut */
+.barre-haut {
+  flex-shrink: 0;
+  height: 46px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.marque {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.titre-app {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.lien-auteur {
+  display: none;
+  font-size: 11px;
+  color: var(--texte-discret);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lien-auteur:hover {
+  color: var(--texte);
+  text-decoration: underline;
+}
+
+.actions-barre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.btn-barre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texte-secondaire);
+  background: transparent;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-barre:hover {
+  background: var(--inactif);
+  color: var(--texte);
+}
+
+.btn-barre-primaire {
+  background: var(--texte);
+  color: var(--surface);
+}
+
+.btn-barre-primaire:hover {
+  background: #2e2e33;
+  color: var(--surface);
+}
+
+.libelle-btn {
+  display: none;
+}
+
+.icone-lucide {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* !fiab : Bandeau de tour */
+.barre-statut {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--fond-page);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.message-tour {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texte);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* !fiab : Couleurs des joueurs */
+.pastille {
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: var(--bordure-forte);
+}
+
+[data-couleur="0"].pastille,
+.pastille-choix[data-couleur="0"] { background: var(--couleur-vert); }
+[data-couleur="1"].pastille,
+.pastille-choix[data-couleur="1"] { background: var(--couleur-jaune); }
+[data-couleur="2"].pastille,
+.pastille-choix[data-couleur="2"] { background: var(--couleur-bleu); }
+[data-couleur="3"].pastille,
+.pastille-choix[data-couleur="3"] { background: var(--couleur-rouge); }
+
+/* !fiab : Grille principale */
+.zone-jeu {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene-jeu {
+  width: 100%;
+  max-width: 540px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: 58px auto 58px;
+  column-gap: 6px;
+  row-gap: 8px;
+  align-items: center;
+}
+
+.scene-jeu[data-actif="0"],
+.scene-jeu[data-actif="1"] {
+  grid-template-areas:
+    "c0 des c1"
+    "plateau plateau plateau"
+    "c3 . c2";
+}
+
+.scene-jeu[data-actif="2"],
+.scene-jeu[data-actif="3"] {
+  grid-template-areas:
+    "c0 . c1"
+    "plateau plateau plateau"
+    "c3 des c2";
+}
+
+#coin-0 { grid-area: c0; }
+#coin-1 { grid-area: c1; }
+#coin-2 { grid-area: c2; }
+#coin-3 { grid-area: c3; }
+#zoneDes { grid-area: des; }
+
+.scene-jeu[data-actif="0"] #zoneDes,
+.scene-jeu[data-actif="3"] #zoneDes {
+  justify-self: start;
+}
+
+.scene-jeu[data-actif="1"] #zoneDes,
+.scene-jeu[data-actif="2"] #zoneDes {
+  justify-self: end;
+}
+
+/* !fiab : Plateau carré maximisé selon l'écran */
+.cadre-plateau {
+  grid-area: plateau;
+  justify-self: center;
+  width: min(calc(100vw - 16px), calc(100dvh - 224px), 520px);
+  height: min(calc(100vw - 16px), calc(100dvh - 224px), 520px);
+  aspect-ratio: 1 / 1;
+  background: var(--cadre-plateau);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.toile-plateau {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* !fiab : Badges joueurs compacts à hauteur stable */
+.coin-joueur {
+  height: 58px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 2px solid var(--bordure);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+}
+
+.coin-joueur.inactif {
+  opacity: 0.42;
+  background: var(--inactif);
+}
+
+.coin-joueur.aligne-droite {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.coin-joueur.aligne-droite .coin-entete {
+  flex-direction: row-reverse;
+}
+
+.coin-entete {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nom-joueur {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--texte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta-joueur {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--texte-secondaire);
+  white-space: nowrap;
+}
+
+.coin-joueur.tour[data-couleur="0"] { border-color: var(--couleur-vert); background: var(--couleur-vert-clair); }
+.coin-joueur.tour[data-couleur="1"] { border-color: var(--couleur-jaune-bord); background: var(--couleur-jaune-clair); }
+.coin-joueur.tour[data-couleur="2"] { border-color: var(--couleur-bleu); background: var(--couleur-bleu-clair); }
+.coin-joueur.tour[data-couleur="3"] { border-color: var(--couleur-rouge); background: var(--couleur-rouge-clair); }
+
+/* !fiab : Boîtier des dés */
+.boite-des {
+  height: 58px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 2px solid var(--bordure-forte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.boite-des[data-couleur="0"] { border-color: var(--couleur-vert); }
+.boite-des[data-couleur="1"] { border-color: var(--couleur-jaune-bord); }
+.boite-des[data-couleur="2"] { border-color: var(--couleur-bleu); }
+.boite-des[data-couleur="3"] { border-color: var(--couleur-rouge); }
+
+.boite-des.pret-lancer {
+  cursor: pointer;
+}
+
+.boite-des.masque {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.de {
+  width: clamp(36px, 10.5vw, 44px);
+  height: clamp(36px, 10.5vw, 44px);
+  border-radius: 8px;
+  background: var(--surface);
+  border: 2px solid #71717a;
+  box-shadow: 0 2px 0 #a1a1aa;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 5px;
+  gap: 2px;
+  transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.de.pret {
+  border-color: var(--texte);
+  animation: appelDe 1s ease-in-out infinite;
+}
+
+.de.actif {
+  border-color: var(--texte);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 var(--texte);
+}
+
+.de.bloque {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.de.utilise {
+  opacity: 0.22;
+  cursor: default;
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.de.roule {
+  animation: roulade 0.16s linear infinite;
+}
+
+@keyframes appelDe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes roulade {
+  0% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+  100% { transform: rotate(-12deg); }
+}
+
+.de > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.point {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--texte);
+}
+
+.point.six {
+  background: var(--de-six);
+}
+
+/* !fiab : Tablettes et petits écrans larges (libellés visibles dans l'en-tête) */
+@media (min-width: 640px) {
+  .barre-haut {
+    padding: 0 16px;
+  }
+
+  .libelle-btn {
+    display: inline;
+  }
+
+  .btn-barre {
+    padding: 0 10px;
+  }
+
+  .lien-auteur {
+    display: inline;
+  }
+}
+
+/* !fiab : Disposition 3 colonnes sur grand écran */
+@media (min-width: 860px) {
+  .barre-haut {
+    height: 48px;
+  }
+
+  .zone-jeu {
+    padding: 12px 18px;
+  }
+
+  .scene-jeu {
+    max-width: 1180px;
+    height: 100%;
+    grid-template-columns: minmax(168px, 210px) auto minmax(168px, 210px);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 20px;
+    row-gap: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scene-jeu[data-actif="0"],
+  .scene-jeu[data-actif="3"] {
+    grid-template-areas:
+      "c0 plateau c1"
+      "des plateau ."
+      "c3 plateau c2";
+  }
+
+  .scene-jeu[data-actif="1"],
+  .scene-jeu[data-actif="2"] {
+    grid-template-areas:
+      "c0 plateau c1"
+      ". plateau des"
+      "c3 plateau c2";
+  }
+
+  .scene-jeu[data-actif="0"] #zoneDes,
+  .scene-jeu[data-actif="1"] #zoneDes {
+    align-self: start;
+    justify-self: stretch;
+  }
+
+  .scene-jeu[data-actif="2"] #zoneDes,
+  .scene-jeu[data-actif="3"] #zoneDes {
+    align-self: end;
+    justify-self: stretch;
+  }
+
+  .cadre-plateau {
+    width: min(calc(100dvh - 114px), calc(100vw - 420px), 740px);
+    height: min(calc(100dvh - 114px), calc(100vw - 420px), 740px);
+  }
+
+  .coin-joueur {
+    height: auto;
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+
+  .coin-joueur.aligne-droite {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .coin-joueur.aligne-droite .coin-entete {
+    flex-direction: row;
+  }
+
+  .nom-joueur {
+    font-size: 13.5px;
+  }
+
+  .meta-joueur {
+    font-size: 12px;
+  }
+
+  .boite-des {
+    height: 70px;
+    padding: 8px 12px;
+    gap: 12px;
+  }
+
+  .de {
+    width: 48px;
+    height: 48px;
+    padding: 6px;
+  }
+
+  .point {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+/* !fiab : Mobile en mode paysage (hauteur réduite) */
+@media (orientation: landscape) and (max-height: 620px) {
+  .barre-haut {
+    height: 38px;
+  }
+
+  .btn-barre {
+    height: 30px;
+    min-width: 30px;
+  }
+
+  .barre-statut {
+    min-height: 24px;
+    padding: 2px 10px;
+  }
+
+  .message-tour {
+    font-size: 11.5px;
+  }
+
+  .zone-jeu {
+    padding: 6px 10px;
+  }
+
+  .scene-jeu {
+    max-width: 100%;
+    height: 100%;
+    grid-template-columns: minmax(126px, 165px) auto minmax(126px, 165px);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+
+  .scene-jeu[data-actif="0"],
+  .scene-jeu[data-actif="3"] {
+    grid-template-areas:
+      "c0 plateau c1"
+      "des plateau ."
+      "c3 plateau c2";
+  }
+
+  .scene-jeu[data-actif="1"],
+  .scene-jeu[data-actif="2"] {
+    grid-template-areas:
+      "c0 plateau c1"
+      ". plateau des"
+      "c3 plateau c2";
+  }
+
+  .scene-jeu[data-actif="0"] #zoneDes,
+  .scene-jeu[data-actif="1"] #zoneDes {
+    align-self: start;
+    justify-self: stretch;
+  }
+
+  .scene-jeu[data-actif="2"] #zoneDes,
+  .scene-jeu[data-actif="3"] #zoneDes {
+    align-self: end;
+    justify-self: stretch;
+  }
+
+  .cadre-plateau {
+    width: min(calc(100dvh - 80px), calc(100vw - 290px));
+    height: min(calc(100dvh - 80px), calc(100vw - 290px));
+  }
+
+  .coin-joueur {
+    height: auto;
+    min-height: 46px;
+    padding: 5px 8px;
+  }
+
+  .coin-joueur.aligne-droite {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .coin-joueur.aligne-droite .coin-entete {
+    flex-direction: row;
+  }
+
+  .boite-des {
+    height: 52px;
+    padding: 4px 6px;
+    gap: 8px;
+  }
+
+  .de {
+    width: 38px;
+    height: 38px;
+    padding: 4px;
+  }
+
+  .point {
+    width: 6px;
+    height: 6px;
+  }
+}
+
+/* !fiab : Modales adaptatives et scrollables sur petit écran */
+.modale {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(24, 24, 27, 0.52);
+}
+
+.modale-carte {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90dvh;
+  background: var(--surface);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
+}
+
+.modale-carte.modale-large {
+  max-width: 560px;
+}
+
+.modale-carte.modale-etroite {
+  max-width: 320px;
+  text-align: center;
+  padding: 20px;
+}
+
+.modale-entete {
+  flex-shrink: 0;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.modale-titre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modale-corps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.modale-pied {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--bordure);
+  text-align: center;
+  font-size: 11px;
+  color: var(--texte-discret);
+}
+
+.modale-pied a {
+  color: var(--texte-secondaire);
+  text-decoration: underline;
+}
+
+.btn-fermer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--inactif);
+  color: var(--texte-secondaire);
+}
+
+.btn-fermer:hover {
+  background: var(--bordure);
+  color: var(--texte);
+}
+
+/* !fiab : Onglets et formulaires de configuration */
+.onglets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  background: var(--inactif);
+  border-radius: 8px;
+}
+
+.onglet {
+  height: 34px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texte-secondaire);
+}
+
+.onglet.actif {
+  background: var(--surface);
+  color: var(--texte);
+  border: 1px solid var(--bordure);
+}
+
+.groupe-champ {
+  margin-bottom: 14px;
+}
+
+.etiquette {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texte-secondaire);
+}
+
+.grille-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.grille-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.btn-choix {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--bordure-forte);
+  background: var(--surface);
+  color: var(--texte-secondaire);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.btn-choix.actif {
+  background: var(--texte);
+  border-color: var(--texte);
+  color: var(--surface);
+}
+
+.bloc-form {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--surface-alt);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ligne-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.champ-texte {
+  width: 176px;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--bordure-forte);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.champ-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ligne-ami {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ligne-ami .champ-texte {
+  width: 140px;
+  flex: 1;
+  min-width: 0;
+}
+
+.liste-amis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.palette-couleurs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pastille-choix {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  opacity: 0.45;
+  transition: transform 0.12s, opacity 0.12s, border-color 0.12s;
+}
+
+.pastille-choix.actif {
+  border-color: var(--texte);
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.btn-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--cadre-plateau);
+  color: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.btn-principal:hover {
+  background: var(--cadre-survol);
+}
+
+.btn-principal:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 36px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--bordure-forte);
+  background: var(--surface);
+  color: var(--texte-secondaire);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.btn-secondaire:hover {
+  background: var(--inactif);
+  color: var(--texte);
+}
+
+.ligne-code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-salle {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--bordure-forte);
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  user-select: all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-copier {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--texte);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.liste-membres {
+  margin-bottom: 14px;
+}
+
+.ligne-membre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--bordure);
+  font-size: 12.5px;
+}
+
+.ligne-membre-nom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.texte-erreur {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--de-six);
+}
+
+.texte-aide {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+  text-align: center;
+}
+
+/* !fiab : Historique, règles et modale de victoire */
+.liste-historique {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--texte-secondaire);
+}
+
+.entree-historique {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.liste-regles {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--texte-secondaire);
+}
+
+.liste-regles b {
+  color: var(--texte);
+}
+
+.titre-victoire {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.texte-victoire {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--texte-secondaire);
+}
+
+/* !fiab : Pages d'erreur */
+.page-erreur {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--fond-page);
+}
+
+.carte-erreur {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  text-align: center;
+}
+
+.carte-erreur h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.carte-erreur p {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: var(--texte-secondaire);
+}
+
+.lien-retour {
+  text-decoration: none;
+}

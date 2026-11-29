@@ -1,0 +1,11 @@
+# !fiab : Service Ludo Béninois pour Coolify
+services:
+  ludo:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - PORT=3000
+      - FAIRE_CONFIANCE_PROXY=1
+      - TZ=Africa/Porto-Novo
