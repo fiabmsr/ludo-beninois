@@ -123,19 +123,32 @@ function afficherModaleConfig() {
   afficherModaleConfigUI(config, reseau, COULEURS);
 }
 
+// !fiab : Oriente le plateau pour placer la couleur du joueur en bas à gauche en Solo et En ligne
+function rotationPlateau() {
+  if (!etat) return 0;
+  if (reseau.actif && reseau.maCouleur >= 0) {
+    return (3 - reseau.maCouleur + 4) % 4;
+  }
+  if (etat.ia.size > 0) {
+    const humain = etat.joueurs.find(j => !etat.ia.has(j));
+    if (humain !== undefined) return (3 - humain + 4) % 4;
+  }
+  return 0;
+}
+
 function afficherCoins() {
   const peutAgir = puisJeAgir();
   const coupsParDe = etat.phase === 'jouer' && peutAgir
     ? [coupsLegauxDe(0).length, coupsLegauxDe(1).length]
     : [1, 1];
-  afficherCoinsEtDes(etat, COULEURS, joueurActuel(), deChoisi, enRoulade, peutAgir, coupsParDe);
+  afficherCoinsEtDes(etat, COULEURS, joueurActuel(), deChoisi, enRoulade, peutAgir, coupsParDe, rotationPlateau());
 }
 
 function dessiner() {
   const idsCapturables = new Set(capturesDisponibles().flatMap(c => c.victimes));
   const idsAttaquants = new Set(cibleEnAttente ? cibleEnAttente.coups.map(c => c.pionId) : []);
   const idsJouables = pionsJouablesIds();
-  dessinerPlateauComplet(toile, ctx, etat, COULEURS, joueurActuel(), pulsation, idsCapturables, idsAttaquants, idsJouables);
+  dessinerPlateauComplet(toile, ctx, etat, COULEURS, joueurActuel(), pulsation, idsCapturables, idsAttaquants, idsJouables, rotationPlateau());
 }
 
 function afficherTout() {
@@ -549,8 +562,15 @@ function demanderOuJouerCoup(c) {
 toile.addEventListener('click', (e) => {
   if (!puisJeAgir()) return;
   const rect = toile.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * (toile.width / rect.width);
-  const my = (e.clientY - rect.top) * (toile.height / rect.height);
+  const brutX = (e.clientX - rect.left) * (toile.width / rect.width);
+  const brutY = (e.clientY - rect.top) * (toile.height / rect.height);
+  const nbQuarts = rotationPlateau();
+  const t = toile.width;
+  let mx = brutX;
+  let my = brutY;
+  if (nbQuarts === 1) { mx = brutY; my = t - brutX; }
+  else if (nbQuarts === 2) { mx = t - brutX; my = t - brutY; }
+  else if (nbQuarts === 3) { mx = t - brutY; my = brutX; }
   const { marge, casePx } = metriquesToile(toile);
   const j = joueurActuel();
   const row = Math.floor((my - marge) / casePx);
@@ -663,8 +683,9 @@ document.getElementById('zoneDes').addEventListener('click', (e) => {
 });
 
 ['coin-0', 'coin-1', 'coin-2', 'coin-3'].forEach(domId => {
-  document.getElementById(domId).addEventListener('click', () => {
-    const j = Number(domId.split('-')[1]);
+  const el = document.getElementById(domId);
+  el.addEventListener('click', () => {
+    const j = Number(el.dataset.joueur ?? domId.split('-')[1]);
     if (!puisJeAgir() || j !== joueurActuel()) return;
     if (etat.phase === 'lancer') demanderOuLancerDes();
   });

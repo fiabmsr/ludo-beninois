@@ -83,16 +83,19 @@ function classeDe(etatJeu, idx, deChoisi, enRoulade, peutAgir, coupsDispo) {
   return deChoisi === idx ? 'actif' : '';
 }
 
-function afficherCoinsEtDes(etatJeu, couleurs, actif, deChoisi, enRoulade, peutAgir, coupsParDe) {
+function afficherCoinsEtDes(etatJeu, couleurs, actif, deChoisi, enRoulade, peutAgir, coupsParDe, nbQuarts = 0) {
   const scene = document.getElementById('sceneJeu');
-  scene.dataset.actif = String(actif);
+  scene.dataset.actif = String((actif + nbQuarts) % 4);
 
   for (const col of couleurs) {
-    const el = document.getElementById(`coin-${col.id}`);
+    const slot = (col.id + nbQuarts) % 4;
+    const el = document.getElementById(`coin-${slot}`);
     const present = etatJeu.joueurs.includes(col.id);
     const estActif = present && col.id === actif && etatJeu.phase !== 'fin';
     const faits = present ? 4 - restants(etatJeu.pions, col.id) : 0;
 
+    el.dataset.couleur = String(col.id);
+    el.dataset.joueur = String(col.id);
     el.classList.toggle('inactif', !present);
     el.classList.toggle('tour', estActif);
 

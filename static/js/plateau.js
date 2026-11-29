@@ -89,8 +89,8 @@ function dessinerFleche(ctx, largeur, x1, y1, x2, y2, l) {
 }
 
 // !fiab : Fond fixe du plateau mis en cache
-function obtenirFondStatique(toile, etatJeu, couleurs) {
-  const cle = `${toile.width}|${etatJeu.joueurs.join(',')}`;
+function obtenirFondStatique(toile, etatJeu, couleurs, nbQuarts = 0) {
+  const cle = `${toile.width}|${etatJeu.joueurs.join(',')}|${nbQuarts}`;
   if (cacheFondPlateau.toile && cacheFondPlateau.cle === cle) {
     return cacheFondPlateau.toile;
   }
@@ -191,12 +191,19 @@ function obtenirFondStatique(toile, etatJeu, couleurs) {
   ctx.fillStyle = surface;
   ctx.fillRect(i0, i0, i1 - i0, i1 - i0);
   ctx.strokeRect(i0, i0, i1 - i0, i1 - i0);
+
+  const cx = marge + 7.5 * casePx;
+  const cy = marge + 7.5 * casePx;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (nbQuarts) ctx.rotate((-nbQuarts * Math.PI) / 2);
   ctx.fillStyle = ligne;
   ctx.font = `800 ${Math.floor(casePx * 0.33)}px system-ui,sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('LUDO', marge + 7.5 * casePx, marge + 7.32 * casePx);
-  ctx.fillText('GAME', marge + 7.5 * casePx, marge + 7.72 * casePx);
+  ctx.fillText('LUDO', 0, -casePx * 0.18);
+  ctx.fillText('GAME', 0, casePx * 0.22);
+  ctx.restore();
 
   // !fiab : Flèches de parcours symétriques (8 droites + 4 diagonales au centre)
   const hl = casePx * 0.24;
@@ -224,13 +231,36 @@ function obtenirFondStatique(toile, etatJeu, couleurs) {
   return fond;
 }
 
-function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation, idsCapturables, idsAttaquants, idsJouables = new Set()) {
+function dessinerBadgeBarrage(ctx, bx, by, casePx, nb, ligne, surface, nbQuarts) {
+  ctx.save();
+  ctx.translate(bx, by);
+  if (nbQuarts) ctx.rotate((-nbQuarts * Math.PI) / 2);
+  ctx.beginPath();
+  ctx.arc(0, 0, casePx * 0.22, 0, Math.PI * 2);
+  ctx.fillStyle = ligne;
+  ctx.fill();
+  ctx.fillStyle = surface;
+  ctx.font = `700 ${Math.floor(casePx * 0.23)}px system-ui,sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`×${nb}`, 0, 0.5);
+  ctx.restore();
+}
+
+function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation, idsCapturables, idsAttaquants, idsJouables = new Set(), nbQuarts = 0) {
   const { taille, marge, casePx } = metriquesToile(toile);
   const ligne = lireCouleurCss('--ligne-grille');
   const surface = lireCouleurCss('--surface');
   const haloCapture = lireCouleurCss('--halo-capture');
 
-  ctx.drawImage(obtenirFondStatique(toile, etatJeu, couleurs), 0, 0);
+  ctx.save();
+  if (nbQuarts) {
+    ctx.translate(taille / 2, taille / 2);
+    ctx.rotate((nbQuarts * Math.PI) / 2);
+    ctx.translate(-taille / 2, -taille / 2);
+  }
+
+  ctx.drawImage(obtenirFondStatique(toile, etatJeu, couleurs, nbQuarts), 0, 0);
 
   // !fiab : Bordure intérieure nette sur la maison active
   if (etatJeu.phase !== 'fin' && couleurs[actif]) {
@@ -324,21 +354,11 @@ function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation,
     ctx.stroke();
   }
 
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   for (let pos = 0; pos < 52; pos++) {
     const bar = estBarrage(etatJeu.pions, pos);
     if (bar) {
       const [r, c] = PISTE[pos];
-      const bx = marge + (c + 0.8) * casePx;
-      const by = marge + (r + 0.22) * casePx;
-      ctx.beginPath();
-      ctx.arc(bx, by, casePx * 0.22, 0, Math.PI * 2);
-      ctx.fillStyle = ligne;
-      ctx.fill();
-      ctx.fillStyle = surface;
-      ctx.font = `700 ${Math.floor(casePx * 0.23)}px system-ui,sans-serif`;
-      ctx.fillText(`×${bar.n}`, bx, by + 0.5);
+      dessinerBadgeBarrage(ctx, marge + (c + 0.8) * casePx, marge + (r + 0.22) * casePx, casePx, bar.n, ligne, surface, nbQuarts);
     }
   }
 
@@ -347,16 +367,10 @@ function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation,
       const bar = estBarrageCouloir(etatJeu.pions, proprio, rang);
       if (bar) {
         const [r, c] = COULOIRS[proprio][rang];
-        const bx = marge + (c + 0.8) * casePx;
-        const by = marge + (r + 0.22) * casePx;
-        ctx.beginPath();
-        ctx.arc(bx, by, casePx * 0.22, 0, Math.PI * 2);
-        ctx.fillStyle = ligne;
-        ctx.fill();
-        ctx.fillStyle = surface;
-        ctx.font = `700 ${Math.floor(casePx * 0.23)}px system-ui,sans-serif`;
-        ctx.fillText(`×${bar.n}`, bx, by + 0.5);
+        dessinerBadgeBarrage(ctx, marge + (c + 0.8) * casePx, marge + (r + 0.22) * casePx, casePx, bar.n, ligne, surface, nbQuarts);
       }
     }
   }
+
+  ctx.restore();
 }
