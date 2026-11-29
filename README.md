@@ -26,10 +26,11 @@ Le terminal affiche les deux adresses à ouvrir :
 
 ## Déploiement Docker / Coolify
 
-Le dépôt contient un `Dockerfile` et un `docker-compose.yml` prêts pour Coolify :
-- Port exposé : `3000`
-- `FAIRE_CONFIANCE_PROXY=1` activé dans `docker-compose.yml` pour le reverse proxy
-- `HEALTHCHECK` intégré sur `/`
+Le dépôt contient un `Dockerfile`, un `docker-compose.yml` et un workflow `.github/workflows/docker.yml` :
+- À chaque push sur `main`, GitHub lance les tests puis publie l'image sur `ghcr.io/<compte>/<depot>:latest`.
+- Sur Coolify, utiliser cette image (port exposé `3000`, `FAIRE_CONFIANCE_PROXY=1`, `TZ=Africa/Porto-Novo`).
+- Optionnel : ajouter les secrets GitHub `COOLIFY_WEBHOOK_URL` (et `COOLIFY_API_TOKEN` si requis) pour redéployer automatiquement après chaque push.
+- `HEALTHCHECK` intégré sur `/`.
 
 ## Administration en ligne de commande
 

@@ -37,7 +37,10 @@ function posEcran(toile, etatJeu, couleurs, pion) {
 
   const proprio = pion.zone === 'couloir' ? pion.joueur : pion.couloirDe;
   const [r, c] = COULOIRS[proprio][pion.rang];
-  return { x: marge + (c + 0.5) * casePx, y: marge + (r + 0.5) * casePx };
+  const grp = pionsSurCouloir(etatJeu.pions, proprio, pion.rang);
+  const decalages = [[0, 0], [-0.17, -0.17], [0.17, 0.17], [-0.17, 0.17], [0.17, -0.17]];
+  const [ox, oy] = grp.length > 1 ? decalages[grp.indexOf(pion) % 5] : [0, 0];
+  return { x: marge + (c + 0.5 + ox) * casePx, y: marge + (r + 0.5 + oy) * casePx };
 }
 
 function pionDansCase(pion, row, col) {
@@ -336,6 +339,24 @@ function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation,
       ctx.fillStyle = surface;
       ctx.font = `700 ${Math.floor(casePx * 0.23)}px system-ui,sans-serif`;
       ctx.fillText(`×${bar.n}`, bx, by + 0.5);
+    }
+  }
+
+  for (const proprio of etatJeu.joueurs) {
+    for (let rang = 0; rang < 5; rang++) {
+      const bar = estBarrageCouloir(etatJeu.pions, proprio, rang);
+      if (bar) {
+        const [r, c] = COULOIRS[proprio][rang];
+        const bx = marge + (c + 0.8) * casePx;
+        const by = marge + (r + 0.22) * casePx;
+        ctx.beginPath();
+        ctx.arc(bx, by, casePx * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = ligne;
+        ctx.fill();
+        ctx.fillStyle = surface;
+        ctx.font = `700 ${Math.floor(casePx * 0.23)}px system-ui,sans-serif`;
+        ctx.fillText(`×${bar.n}`, bx, by + 0.5);
+      }
     }
   }
 }

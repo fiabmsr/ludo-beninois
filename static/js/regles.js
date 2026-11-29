@@ -77,22 +77,82 @@ function estBarrage(p, pos, sauf = -1) {
   return null;
 }
 
-function cheminBloque(p, j, depart, pas, sens) {
-  for (let s = 1; s < pas; s++) if (estBarrage(p, (depart + sens * s + 52) % 52, j)) return true;
+function estBarrageCouloir(p, proprio, rang, sauf = -1) {
+  // !fiab : Seul le propriétaire du couloir peut y former un barrage
+  if (proprio === sauf || rang < 0 || rang >= 5) return null;
+  const n = p.filter(x => x.zone === 'couloir' && x.joueur === proprio && x.rang === rang).length;
+  return n >= 2 ? { joueur: proprio, n } : null;
+}
+
+function cheminBloque(p, _j, depart, pas, sens) {
+  // !fiab : Impossible de sauter un barrage (adverse ou le sien)
+  for (let s = 1; s < pas; s++) if (estBarrage(p, (depart + sens * s + 52) % 52)) return true;
+  return false;
+}
+
+function cheminCouloirBloque(p, proprio, rangDepart, rangCible) {
+  const pas = rangCible > rangDepart ? 1 : -1;
+  for (let r = rangDepart + pas; r !== rangCible; r += pas) {
+    if (estBarrageCouloir(p, proprio, r)) return true;
+  }
   return false;
 }
 
 function reculDepuisCouloir(p, j, pion, pas, consommeDeux, couleurs) {
   if (pas <= pion.rang) {
     const dest = pion.rang - pas;
+    if (cheminCouloirBloque(p, j, pion.rang, dest)) return null;
     const ennemis = pionsSurCouloir(p, j, dest).filter(e => e.joueur !== j);
     return ennemis.length ? { type: 'couloir', pionId: pion.id, pas, destRang: dest, consommeDeux, capture: true, sens: -1, victimes: ennemis.map(e => e.id) } : null;
   }
+  if (cheminCouloirBloque(p, j, pion.rang, -1)) return null;
   const entree = couleurs[j].entree, apres = pas - pion.rang - 1, dest = (entree - apres + 52) % 52;
-  if (apres > 0 && (estBarrage(p, entree, j) || cheminBloque(p, j, entree, apres, -1))) return null;
+  if (apres > 0 && (estBarrage(p, entree) || cheminBloque(p, j, entree, apres, -1))) return null;
   if (estBarrage(p, dest, j)) return null;
   const ennemis = pionsSurPiste(p, dest).filter(e => e.joueur !== j);
   return ennemis.length ? { type: 'reculer', pionId: pion.id, pas, destPos: dest, consommeDeux, capture: true, sens: -1, victimes: ennemis.map(e => e.id) } : null;
+}
+
+function reculVersCouloir(p, j, pion, pas, consommeDeux, joueursActifs, couleurs) {
+  // !fiab : Recul depuis la piste vers son propre couloir ou un couloir adverse pour capturer
+  const coups = [];
+  for (const cible of joueursActifs) {
+    const entree = couleurs[cible].entree;
+    const distRecul = (pion.pos - entree + 52) % 52;
+    if (distRecul === 0 || distRecul >= pas) continue;
+    const rang = pas - distRecul - 1;
+    if (rang < 0 || rang >= 5) continue;
+    if (cheminBloque(p, j, pion.pos, distRecul, -1) || estBarrage(p, entree)) continue;
+    if (cheminCouloirBloque(p, cible, -1, rang) || estBarrageCouloir(p, cible, rang, j)) continue;
+    if (cible !== j && pionsSurCouloir(p, cible, rang).some(x => x.joueur === j)) continue;
+    const ennemis = pionsSurCouloir(p, cible, rang).filter(e => e.joueur !== j);
+    if (!ennemis.length) continue;
+    if (cible === j) {
+      coups.push({ type: 'couloir', pionId: pion.id, pas, destRang: rang, consommeDeux, capture: true, sens: -1, victimes: ennemis.map(e => e.id) });
+    } else {
+      coups.push({ type: 'incursion', pionId: pion.id, pas, cibleCouloir: cible, destRang: rang, consommeDeux, capture: true, sens: -1, victimes: ennemis.map(e => e.id) });
+    }
+  }
+  return coups;
+}
+
+function capturesDansCouloirAdverse(p, j, pion, pas, consommeDeux, sensPrev) {
+  // !fiab : Un pion dans un couloir ennemi ne bouge dedans que pour capturer (sans y faire de barrage)
+  const coups = [];
+  const proprio = pion.couloirDe;
+  for (const sens of [1, -1]) {
+    if (sens === 1 && sensPrev === -1) continue;
+    if (sens === -1 && sensPrev === 1) continue;
+    const dest = pion.rang + sens * pas;
+    if (dest < 0 || dest >= 5) continue;
+    if (cheminCouloirBloque(p, proprio, pion.rang, dest) || estBarrageCouloir(p, proprio, dest, j)) continue;
+    if (pionsSurCouloir(p, proprio, dest).some(x => x.joueur === j)) continue;
+    const ennemis = pionsSurCouloir(p, proprio, dest).filter(e => e.joueur !== j);
+    if (ennemis.length) {
+      coups.push({ type: 'incursion', pionId: pion.id, pas, cibleCouloir: proprio, destRang: dest, consommeDeux, capture: true, sens, victimes: ennemis.map(e => e.id) });
+    }
+  }
+  return coups;
 }
 
 function coupsBruts(p, j, val, doubleSixDispo, sensMap, joueursActifs, couleurs) {
@@ -105,19 +165,24 @@ function coupsBruts(p, j, val, doubleSixDispo, sensMap, joueursActifs, couleurs)
       // !fiab : sens=0 pour qu'un pion qui vient de sortir sur 6 puisse capturer derrière avec l'autre dé
       const dep = couleurs[j].depart, ennemis = pionsSurPiste(p, dep).filter(e => e.joueur !== j);
       coups.push({ type: 'sortir', pionId: pion.id, pas: 6, destPos: dep, sens: 0, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
-    } else if (pion.zone === 'couloir_adverse' && doubleSixDispo) {
-      const sortie = couleurs[pion.couloirDe].entree;
-      if (!estBarrage(p, sortie, j)) {
-        const ennemis = pionsSurPiste(p, sortie).filter(e => e.joueur !== j);
-        coups.push({ type: 'sortir_adverse', pionId: pion.id, pas: 6, destPos: sortie, consommeDeux: true, finSansBonus: true, sens: 0, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
+    } else if (pion.zone === 'couloir_adverse') {
+      if (doubleSixDispo) {
+        const sortie = couleurs[pion.couloirDe].entree;
+        if (!estBarrage(p, sortie, j)) {
+          const ennemis = pionsSurPiste(p, sortie).filter(e => e.joueur !== j);
+          coups.push({ type: 'sortir_adverse', pionId: pion.id, pas: 6, destPos: sortie, consommeDeux: true, finSansBonus: true, sens: 0, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
+        }
       }
+      coups.push(...capturesDansCouloirAdverse(p, j, pion, val, false, sensPrev));
     } else if (pion.zone === 'couloir') {
       if (sensPrev !== -1) {
         const cible = pion.rang + val;
-        if (cible < 5) {
+        if (cible < 5 && !cheminCouloirBloque(p, j, pion.rang, cible)) {
           const ennemis = pionsSurCouloir(p, j, cible).filter(e => e.joueur !== j);
           coups.push({ type: 'couloir', pionId: pion.id, pas: val, destRang: cible, sens: 1, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
-        } else if (cible === 5) coups.push({ type: 'finir', pionId: pion.id, pas: val, sens: 1 });
+        } else if (cible === 5 && !cheminCouloirBloque(p, j, pion.rang, 5)) {
+          coups.push({ type: 'finir', pionId: pion.id, pas: val, sens: 1 });
+        }
       }
       if (sensPrev !== 1) {
         const r = reculDepuisCouloir(p, j, pion, val, false, couleurs);
@@ -128,11 +193,13 @@ function coupsBruts(p, j, val, doubleSixDispo, sensMap, joueursActifs, couleurs)
       if (sensPrev !== -1) {
         if (dist < val) {
           const rang = val - dist - 1;
-          if (!cheminBloque(p, j, pion.pos, dist + 1, 1) && !estBarrage(p, entree, j)) {
-            if (rang < 5) {
+          if (!cheminBloque(p, j, pion.pos, dist + 1, 1) && !(dist > 0 && estBarrage(p, entree))) {
+            if (rang < 5 && !cheminCouloirBloque(p, j, -1, rang)) {
               const ennemis = pionsSurCouloir(p, j, rang).filter(e => e.joueur !== j);
               coups.push({ type: 'couloir', pionId: pion.id, pas: val, destRang: rang, sens: 1, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
-            } else if (rang === 5) coups.push({ type: 'finir', pionId: pion.id, pas: val, sens: 1 });
+            } else if (rang === 5 && !cheminCouloirBloque(p, j, -1, 5)) {
+              coups.push({ type: 'finir', pionId: pion.id, pas: val, sens: 1 });
+            }
           }
         } else {
           const dest = (pion.pos + val) % 52;
@@ -141,15 +208,19 @@ function coupsBruts(p, j, val, doubleSixDispo, sensMap, joueursActifs, couleurs)
             coups.push({ type: 'avancer', pionId: pion.id, pas: val, destPos: dest, sens: 1, capture: ennemis.length > 0, victimes: ennemis.map(e => e.id) });
           }
         }
-        // !fiab : Règle 8, incursion dans le couloir final d'un adversaire pour capturer
+        // !fiab : Règle 8, incursion dans le couloir final d'un adversaire uniquement pour capturer (sans barrage)
         for (const adv of joueursActifs) {
           if (adv === j) continue;
           const eAdv = couleurs[adv].entree, dAdv = (eAdv - pion.pos + 52) % 52;
           if (dAdv < val) {
             const rAdv = val - dAdv - 1;
-            if (rAdv >= 0 && rAdv < 5 && !cheminBloque(p, j, pion.pos, dAdv + 1, 1) && !estBarrage(p, eAdv, j)) {
-              const cibles = pionsSurCouloir(p, adv, rAdv).filter(e => e.joueur !== j);
-              if (cibles.length === 1) coups.push({ type: 'incursion', pionId: pion.id, pas: val, cibleCouloir: adv, destRang: rAdv, sens: 1, capture: true, victimes: [cibles[0].id] });
+            if (rAdv >= 0 && rAdv < 5 && !cheminBloque(p, j, pion.pos, dAdv + 1, 1) && !(dAdv > 0 && estBarrage(p, eAdv))) {
+              if (!cheminCouloirBloque(p, adv, -1, rAdv) && !estBarrageCouloir(p, adv, rAdv, j)) {
+                if (!pionsSurCouloir(p, adv, rAdv).some(x => x.joueur === j)) {
+                  const cibles = pionsSurCouloir(p, adv, rAdv).filter(e => e.joueur !== j);
+                  if (cibles.length > 0) coups.push({ type: 'incursion', pionId: pion.id, pas: val, cibleCouloir: adv, destRang: rAdv, sens: 1, capture: true, victimes: cibles.map(e => e.id) });
+                }
+              }
             }
           }
         }
@@ -160,6 +231,7 @@ function coupsBruts(p, j, val, doubleSixDispo, sensMap, joueursActifs, couleurs)
           const ennemis = pionsSurPiste(p, destArr).filter(e => e.joueur !== j);
           if (ennemis.length) coups.push({ type: 'reculer', pionId: pion.id, pas: val, destPos: destArr, sens: -1, capture: true, victimes: ennemis.map(e => e.id) });
         }
+        coups.push(...reculVersCouloir(p, j, pion, val, false, joueursActifs, couleurs));
       }
     }
   }
@@ -171,13 +243,19 @@ function coupsSpeciauxDeuxDes(etatJeu, j, couleurs) {
   if (etatJeu.utilises[0] || etatJeu.utilises[1]) return coups;
   const [d0, d1] = etatJeu.des, somme = d0 + d1, p = etatJeu.pions;
   for (const pion of p.filter(x => x.joueur === j)) {
-    if ((etatJeu.sensTour[pion.id] || 0) === 1) continue;
+    const sensPrev = etatJeu.sensTour[pion.id] || 0;
+    if (pion.zone === 'couloir_adverse') {
+      coups.push(...capturesDansCouloirAdverse(p, j, pion, somme, true, sensPrev));
+      continue;
+    }
+    if (sensPrev === 1) continue;
     if (pion.zone === 'piste') {
       const dest = (pion.pos - somme + 52) % 52;
       if (!cheminBloque(p, j, pion.pos, somme, -1) && !estBarrage(p, dest, j)) {
         const ennemis = pionsSurPiste(p, dest).filter(e => e.joueur !== j);
         if (ennemis.length) coups.push({ type: 'reculer', pionId: pion.id, pas: somme, destPos: dest, consommeDeux: true, capture: true, sens: -1, victimes: ennemis.map(e => e.id) });
       }
+      coups.push(...reculVersCouloir(p, j, pion, somme, true, etatJeu.joueurs, couleurs));
     } else if (pion.zone === 'couloir') {
       const r = reculDepuisCouloir(p, j, pion, somme, true, couleurs);
       if (r) coups.push(r);

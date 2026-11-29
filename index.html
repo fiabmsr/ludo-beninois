@@ -4,14 +4,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Ludo Béninois</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=2">
+  <title>Ludo Béninois (par Fiab)</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=4">
 </head>
 <body class="app-corps">
   <header class="barre-haut">
     <div class="marque">
       <span class="titre-app">Ludo Béninois</span>
-      <a href="https://fiab.website" target="_blank" rel="noopener noreferrer" class="lien-auteur">par Ives FASSINOU</a>
+      <a href="https://fiab.website" target="_blank" rel="noopener noreferrer" class="lien-auteur">(par Fiab)</a>
     </div>
     <nav class="actions-barre" aria-label="Actions du jeu">
       <button id="btnConfigurer" type="button" class="btn-barre btn-barre-primaire" title="Nouvelle partie" aria-label="Nouvelle partie">
@@ -102,10 +102,10 @@
           <li><b>Double 6 :</b> lancer bonus. Trois doubles 6 de suite annulent le tour.</li>
           <li><b>Prisonnier :</b> le pion gagné va chez le gagnant (6 pour rapatrier, puis 6 pour sortir).</li>
           <li><b>Deux dés en capture :</b> impossible de capturer si l'autre dé n'est pas jouable.</li>
-          <li><b>Capture par derrière :</b> uniquement pour gagner (1 dé ou somme des 2 dés). Un pion qui avance ne peut pas reculer au même tour, sauf s'il vient juste de sortir sur 6.</li>
-          <li><b>Couloir adverse :</b> incursion possible pour capturer. Double 6 requis pour sortir, fin du tour sans bonus.</li>
+          <li><b>Capture par derrière :</b> uniquement pour gagner (1 dé ou somme des 2 dés), sur la piste ou dans un couloir. Un pion qui avance ne peut pas reculer au même tour, sauf s'il vient juste de sortir sur 6.</li>
+          <li><b>Couloir adverse :</b> incursion et déplacement interne uniquement pour capturer (sans y faire de barrage). Double 6 requis pour sortir, fin du tour sans bonus.</li>
           <li><b>Aucune case sûre :</b> pas d'étoile refuge sur le parcours.</li>
-          <li><b>Barrages :</b> 2 pions ou plus de même couleur bloquent (autorisé sur son propre départ, interdit sur un départ adverse).</li>
+          <li><b>Barrages :</b> 2 pions ou plus de même couleur bloquent tout le monde, y compris soi-même pour le sauter (autorisé sur son propre départ et dans son propre couloir, interdit sur un départ ou un couloir adverse).</li>
           <li><b>Casser un barrage pile :</b> double 6 puis lancer suivant pile pour 2 pions, trois 6 puis dernier dé pile pour 3 pions.</li>
           <li><b>Arrivée :</b> compte exact sur au moins un dé. S'il ne reste que le dernier pion, l'autre dé est ignoré.</li>
         </ol>
@@ -124,10 +124,10 @@
     </div>
   </div>
 
-  <script src="/static/js/regles.js?v=3"></script>
-  <script src="/static/js/plateau.js?v=2"></script>
+  <script src="/static/js/regles.js?v=4"></script>
+  <script src="/static/js/plateau.js?v=4"></script>
   <script src="/static/js/reseau.js?v=2"></script>
   <script src="/static/js/ui.js?v=2"></script>
-  <script src="/static/js/app.js?v=2"></script>
+  <script src="/static/js/app.js?v=4"></script>
 </body>
 </html>

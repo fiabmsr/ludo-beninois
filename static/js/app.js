@@ -44,7 +44,7 @@ function bip(freq, duree, type = 'sine', delai = 0) {
   const gain = audio.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, t);
-  gain.gain.setValueAtTime(0.055, t);
+  gain.gain.setValueAtTime(0.24, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + duree);
   osc.connect(gain);
   gain.connect(audio.destination);
