@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Ludo Béninois (par Fiab)</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=4">
+  <link rel="stylesheet" href="/static/css/styles.css?v=8">
 </head>
 <body class="app-corps">
   <header class="barre-haut">
@@ -14,6 +14,10 @@
       <a href="https://fiab.website" target="_blank" rel="noopener noreferrer" class="lien-auteur">(par Fiab)</a>
     </div>
     <nav class="actions-barre" aria-label="Actions du jeu">
+      <button id="btnReactions" type="button" class="btn-barre cache" title="Réactions" aria-label="Réactions">
+        <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        <span class="libelle-btn">Réagir</span>
+      </button>
       <button id="btnConfigurer" type="button" class="btn-barre btn-barre-primaire" title="Nouvelle partie" aria-label="Nouvelle partie">
         <svg class="icone-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
         <span class="libelle-btn">Nouvelle partie</span>
@@ -34,6 +38,15 @@
       </button>
     </nav>
   </header>
+
+  <div id="panneauReactions" class="panneau-reactions cache" role="dialog" aria-label="Réactions rapides">
+    <button type="button" data-reaction="0" class="btn-reaction">Bien joué</button>
+    <button type="button" data-reaction="1" class="btn-reaction">Joue vite</button>
+    <button type="button" data-reaction="2" class="btn-reaction">Oups</button>
+    <button type="button" data-reaction="3" class="btn-reaction">Pardon</button>
+    <button type="button" data-reaction="4" class="btn-reaction">Nooooon</button>
+    <button type="button" data-reaction="5" class="btn-reaction">Haha</button>
+  </div>
 
   <main class="zone-jeu">
     <div id="sceneJeu" class="scene-jeu" data-actif="3">
@@ -117,17 +130,13 @@
   </div>
 
   <div id="modaleVictoire" data-modale="victoire" class="modale cache">
-    <div class="modale-carte modale-etroite">
-      <h2 id="titreVictoire" class="titre-victoire">Victoire</h2>
-      <p class="texte-victoire">Les 4 pions sont rentrés au centre.</p>
-      <button id="btnRejouerFin" type="button" class="btn-principal">Nouvelle partie</button>
-    </div>
+    <div id="corpsVictoire" class="modale-carte modale-etroite"></div>
   </div>
 
-  <script src="/static/js/regles.js?v=4"></script>
+  <script src="/static/js/regles.js?v=7"></script>
   <script src="/static/js/plateau.js?v=5"></script>
-  <script src="/static/js/reseau.js?v=2"></script>
-  <script src="/static/js/ui.js?v=5"></script>
-  <script src="/static/js/app.js?v=5"></script>
+  <script src="/static/js/reseau.js?v=7"></script>
+  <script src="/static/js/ui.js?v=8"></script>
+  <script src="/static/js/app.js?v=8"></script>
 </body>
 </html>

@@ -287,6 +287,7 @@ a:focus-visible {
 
 /* !fiab : Badges joueurs compacts à largeur fixe sur mobile */
 .coin-joueur {
+  position: relative;
   width: 88px;
   height: 64px;
   padding: 6px 8px;
@@ -299,6 +300,10 @@ a:focus-visible {
   gap: 3px;
   min-width: 0;
   transition: border-color 0.15s, background-color 0.15s, opacity 0.15s;
+}
+
+.coin-joueur.hors-ligne {
+  border-style: dashed;
 }
 
 .coin-joueur.inactif {
@@ -1069,10 +1074,121 @@ a:focus-visible {
 }
 
 .texte-victoire {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-size: 13px;
   color: var(--texte-secondaire);
 }
+
+.podium-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.podium-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--bordure);
+  background: var(--surface-alt);
+  font-size: 13px;
+}
+
+.podium-ligne.premier {
+  border-color: var(--texte);
+  background: var(--surface);
+  font-weight: 700;
+}
+
+.podium-rang {
+  font-weight: 700;
+  color: var(--texte-secondaire);
+  min-width: 28px;
+}
+
+.podium-ligne.premier .podium-rang {
+  color: var(--texte);
+}
+
+.podium-joueur {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.podium-joueur span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* !fiab : Panneau de réactions rapides en ligne */
+.panneau-reactions {
+  position: fixed;
+  top: 44px;
+  right: 8px;
+  z-index: 40;
+  width: min(260px, calc(100vw - 16px));
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--bordure-forte);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.btn-reaction {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--bordure);
+  background: var(--surface-alt);
+  color: var(--texte);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-reaction:hover {
+  background: var(--inactif);
+  border-color: var(--texte);
+}
+
+/* !fiab : Bulle de réaction ancrée sur le badge joueur */
+.bulle-reaction {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--texte);
+  color: var(--surface);
+  border: 2px solid var(--texte);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.bulle-reaction[data-couleur="0"] { border-color: var(--couleur-vert); }
+.bulle-reaction[data-couleur="1"] { border-color: var(--couleur-jaune-bord); }
+.bulle-reaction[data-couleur="2"] { border-color: var(--couleur-bleu); }
+.bulle-reaction[data-couleur="3"] { border-color: var(--couleur-rouge); }
+
+#coin-0 .bulle-reaction { top: calc(100% + 5px); left: 0; }
+#coin-1 .bulle-reaction { top: calc(100% + 5px); right: 0; }
+#coin-2 .bulle-reaction { bottom: calc(100% + 5px); right: 0; }
+#coin-3 .bulle-reaction { bottom: calc(100% + 5px); left: 0; }
 
 /* !fiab : Pages d'erreur */
 .page-erreur {

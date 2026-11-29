@@ -118,7 +118,7 @@ async def gestion_ws(req):
                 if not LIMITEUR.autoriser(f"creer:{ip}", config.LIMITE_CREATIONS_SALLE):
                     await envoyer_json(ws, {"type": "erreur", "message": "Trop de créations de salles, patiente une minute."})
                     continue
-                code = str(data.get("code", "")).strip()
+                code = str(data.get("code", "")).strip().replace("-", "").replace(" ", "").upper()
                 ok, err = SALLES.creer(code, client_id, ws)
                 if not ok:
                     await envoyer_json(ws, {"type": "erreur", "message": err})
@@ -131,7 +131,7 @@ async def gestion_ws(req):
                 if not LIMITEUR.autoriser(f"rejoindre:{ip}", config.LIMITE_ESSAIS_CODE):
                     await envoyer_json(ws, {"type": "erreur", "message": "Trop de tentatives, patiente une minute."})
                     continue
-                code = str(data.get("code", "")).strip()
+                code = str(data.get("code", "")).strip().replace("-", "").replace(" ", "").upper()
                 salle, err = SALLES.rejoindre(code, client_id, ws)
                 if err:
                     await envoyer_json(ws, {"type": "erreur", "message": err})

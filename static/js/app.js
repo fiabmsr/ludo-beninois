@@ -11,6 +11,8 @@ let pulsation = 0;
 let dernierRendu = 0;
 let enRoulade = false;
 let cibleEnAttente = null;
+let dernierEnvoiReaction = 0;
+const antiSpamReactions = {};
 
 const toile = document.getElementById('toile');
 const ctx = toile.getContext('2d');
@@ -179,6 +181,40 @@ function demarrerRouladeInvite() {
   }, 65);
 }
 
+function mettreAJourControlesLigne() {
+  majBoutonReactions(reseau.actif && reseau.partieDemarree);
+}
+
+function onPerteConnexion() {
+  const etaitActif = reseau.actif;
+  const etaitEnPartie = reseau.partieDemarree;
+  const msgErr = reseau.erreur || (etaitActif ? 'Connexion perdue avec la salle.' : 'Impossible de joindre le serveur.');
+  arreterRouladeInvite();
+  fermerReseau();
+  effacerReactionsUI();
+  mettreAJourControlesLigne();
+  reseau.erreur = msgErr;
+  if (etaitEnPartie) info(msgErr);
+  afficherModaleConfig();
+  ouvrirModale('modaleConfig');
+}
+
+function envoyerReaction(idx) {
+  if (!reseau.actif || !reseau.partieDemarree) return;
+  if (!Number.isInteger(idx) || idx < 0 || idx >= REACTIONS.length) return;
+  const maintenant = Date.now();
+  if (maintenant - dernierEnvoiReaction < 2000) return;
+  dernierEnvoiReaction = maintenant;
+
+  if (reseau.estHote) {
+    afficherReactionUI(reseau.maCouleur, idx, rotationPlateau());
+    bip(620, 0.05, 'sine');
+    diffuserSalle({ action: 'reaction', couleur: reseau.maCouleur, id: idx });
+  } else {
+    envoyerHote({ action: 'reaction', id: idx });
+  }
+}
+
 // !fiab : Seul l'hôte choisit sa couleur ; les invités reçoivent l'opposé puis les coins restants
 function reattribuerCouleursSalon() {
   if (!reseau.membres.length) return;
@@ -221,6 +257,8 @@ function traiterMessageServeur(msg) {
     arreterRouladeInvite();
     info(msg.message);
     fermerReseau();
+    effacerReactionsUI();
+    mettreAJourControlesLigne();
     afficherModaleConfig();
     ouvrirModale('modaleConfig');
     return;
@@ -245,15 +283,42 @@ function traiterMessageServeur(msg) {
       diffuserSalle({ action: 'salon', membres: reseau.membres });
       afficherModaleConfig();
     } else if (msg.type === 'invite_parti') {
+      const parti = reseau.membres.find(m => m.clientId === msg.clientId);
       reseau.membres = reseau.membres.filter(m => m.clientId !== msg.clientId);
-      if (!reseau.partieDemarree) reattribuerCouleursSalon();
-      diffuserSalle({ action: 'salon', membres: reseau.membres });
-      if (!reseau.partieDemarree) afficherModaleConfig();
-      else info('Un joueur a quitté la salle.');
+      if (!reseau.partieDemarree) {
+        reattribuerCouleursSalon();
+        diffuserSalle({ action: 'salon', membres: reseau.membres });
+        afficherModaleConfig();
+      } else if (parti && etat) {
+        if (!etat.deconnectes) etat.deconnectes = [];
+        if (!etat.deconnectes.includes(parti.couleur)) etat.deconnectes.push(parti.couleur);
+        etat.ia.add(parti.couleur);
+        const msgDeco = `${parti.nom} s'est déconnecté (IA).`;
+        noter(msgDeco);
+        info(msgDeco);
+        afficherTout();
+        diffuserEtatHote(msgDeco);
+        if (joueurActuel() === parti.couleur && etat.phase !== 'fin') {
+          if (etat.phase === 'lancer' && !enRoulade) chronoIA = setTimeout(lancerDes, 550);
+          else if (etat.phase === 'jouer') chronoIA = setTimeout(tourIA, 550);
+        }
+      }
     } else if (msg.type === 'message_invite' && reseau.partieDemarree) {
       const membre = reseau.membres.find(m => m.clientId === msg.clientId);
-      if (!membre || membre.couleur !== joueurActuel()) return;
+      if (!membre) return;
       const p = msg.payload || {};
+      if (p.action === 'reaction') {
+        const idx = Number(p.id);
+        const maintenant = Date.now();
+        if (Number.isInteger(idx) && idx >= 0 && idx < REACTIONS.length && maintenant - (antiSpamReactions[msg.clientId] || 0) >= 2000) {
+          antiSpamReactions[msg.clientId] = maintenant;
+          afficherReactionUI(membre.couleur, idx, rotationPlateau());
+          bip(620, 0.05, 'sine');
+          diffuserSalle({ action: 'reaction', couleur: membre.couleur, id: idx });
+        }
+        return;
+      }
+      if (membre.couleur !== joueurActuel()) return;
       if (p.action === 'demande_lancer' && etat.phase === 'lancer') {
         lancerDes();
       } else if (p.action === 'demande_coup' && etat.phase === 'jouer' && p.coup) {
@@ -279,18 +344,32 @@ function traiterMessageServeur(msg) {
       afficherModaleConfig();
     } else if (p.action === 'roulade_debut') {
       demarrerRouladeInvite();
+    } else if (p.action === 'reaction') {
+      const idx = Number(p.id);
+      if (Number.isInteger(idx) && idx >= 0 && idx < REACTIONS.length) {
+        afficherReactionUI(Number(p.couleur), idx, rotationPlateau());
+        bip(620, 0.05, 'sine');
+      }
     } else if (p.action === 'etat') {
       arreterRouladeInvite();
       reseau.partieDemarree = true;
-      etat = { ...p.etat, ia: new Set() };
+      etat = {
+        ...p.etat,
+        ia: new Set(),
+        deconnectes: p.etat.deconnectes || [],
+        classement: p.etat.classement || []
+      };
       deChoisi = p.deChoisi ?? 0;
       cibleEnAttente = null;
       fermerModale('modaleConfig');
       document.getElementById('btnFermerConfig').classList.remove('cache');
+      mettreAJourControlesLigne();
       if (p.info) info(p.info);
-      if (etat.phase === 'fin' && p.gagnant !== undefined) {
-        document.getElementById('titreVictoire').textContent = `${nomJoueur(p.gagnant)} a gagné`;
+      if (etat.phase === 'fin') {
+        afficherModaleVictoireUI(etat, COULEURS, reseau);
         ouvrirModale('modaleVictoire');
+      } else {
+        fermerModale('modaleVictoire');
       }
       afficherTout();
     }
@@ -316,6 +395,8 @@ function creerPartie(joueurs, noms, iaSet) {
     joueurs,
     noms,
     ia: iaSet,
+    deconnectes: [],
+    classement: [],
     indexTour: 0,
     pions,
     des: [6, 6],
@@ -452,13 +533,34 @@ function jouerCoup(c) {
   }
 
   if (restants(etat.pions, j) === 0) {
-    etat.phase = 'fin';
+    if (!etat.classement) etat.classement = [];
+    if (!etat.classement.includes(j)) etat.classement.push(j);
+
+    const enCourse = etat.joueurs.filter(id => !etat.classement.includes(id));
+    if (enCourse.length <= 1) {
+      if (enCourse.length === 1) etat.classement.push(enCourse[0]);
+      etat.phase = 'fin';
+      etat.utilises = [true, true];
+      const vainqueur = etat.classement[0];
+      [523, 659, 784, 1046].forEach((f, i) => bip(f, 0.2, 'triangle', i * 0.11));
+      afficherModaleVictoireUI(etat, COULEURS, reseau);
+      ouvrirModale('modaleVictoire');
+      afficherTout();
+      diffuserEtatHote(`${nomJoueur(vainqueur)} a gagné.`, vainqueur);
+      return;
+    }
+
+    const rang = etat.classement.length;
+    const msgRang = `${nomJoueur(j)} termine ${rang === 1 ? '1er' : `${rang}e`} !`;
+    [523, 659, 784].forEach((f, i) => bip(f, 0.16, 'triangle', i * 0.1));
+    etat.bonusEnAttente = false;
+    etat.chargeBarrage = 0;
     etat.utilises = [true, true];
-    [523, 659, 784, 1046].forEach((f, i) => bip(f, 0.2, 'triangle', i * 0.11));
-    document.getElementById('titreVictoire').textContent = `${nomJoueur(j)} a gagné`;
-    ouvrirModale('modaleVictoire');
+    noter(msgRang);
+    info(msgRang);
     afficherTout();
-    diffuserEtatHote(`${nomJoueur(j)} a gagné.`, j);
+    diffuserEtatHote(msgRang);
+    setTimeout(joueurSuivant, 900);
     return;
   }
 
@@ -493,7 +595,15 @@ function finEtape() {
 }
 
 function joueurSuivant() {
-  etat.indexTour = (etat.indexTour + 1) % etat.joueurs.length;
+  if (!etat || etat.phase === 'fin') return;
+  const nb = etat.joueurs.length;
+  for (let k = 1; k <= nb; k++) {
+    const suivant = (etat.indexTour + k) % nb;
+    if (!etat.classement || !etat.classement.includes(etat.joueurs[suivant])) {
+      etat.indexTour = suivant;
+      break;
+    }
+  }
   Object.assign(etat, {
     doublesSix: 0,
     chargeBarrage: 0,
@@ -720,6 +830,8 @@ document.getElementById('corpsConfig').addEventListener('click', (e) => {
   } else if (t.closest('[data-demarrer-local]')) {
     arreterRouladeInvite();
     fermerReseau();
+    effacerReactionsUI();
+    mettreAJourControlesLigne();
     if (chronoIA) clearTimeout(chronoIA);
     cibleEnAttente = null;
     etat = creerPartieLocale();
@@ -734,35 +846,44 @@ document.getElementById('corpsConfig').addEventListener('click', (e) => {
     const act = t.closest('[data-action-ligne]').dataset.actionLigne;
     reseau.erreur = '';
     if (act === 'creer') {
-      const code = genererCodeSalle(20);
-      ouvrirWebSocket((ws) => ws.send(JSON.stringify({ type: 'creer_salle', code })), traiterMessageServeur, afficherModaleConfig);
+      const code = genererCodeSalle(8);
+      ouvrirWebSocket((ws) => ws.send(JSON.stringify({ type: 'creer_salle', code })), traiterMessageServeur, afficherModaleConfig, onPerteConnexion);
     } else {
-      const code = config.codeSaisi.trim();
-      if (code.length < 16) {
-        reseau.erreur = 'Entre le code complet de la salle.';
+      const code = normaliserCodeSalle(config.codeSaisi);
+      if (code.length !== 8) {
+        reseau.erreur = 'Entre les 8 caractères du code (ex. K7M9-P4X2).';
         afficherModaleConfig();
         return;
       }
       ouvrirWebSocket(
         (ws) => ws.send(JSON.stringify({ type: 'rejoindre_salle', code, nom: (config.monNom || 'Fiab').trim() || 'Fiab' })),
         traiterMessageServeur,
-        afficherModaleConfig
+        afficherModaleConfig,
+        onPerteConnexion
       );
     }
   } else if (t.closest('[data-copier-code]')) {
     const btn = t.closest('[data-copier-code]');
-    if (navigator.clipboard) navigator.clipboard.writeText(reseau.code).catch(() => {});
+    if (navigator.clipboard) navigator.clipboard.writeText(formaterCodeSalle(reseau.code)).catch(() => {});
+    const lib = btn.querySelector('span');
+    if (lib) lib.textContent = 'Copié';
+  } else if (t.closest('[data-copier-lien]')) {
+    const btn = t.closest('[data-copier-lien]');
+    const url = `${location.origin}/?salle=${formaterCodeSalle(reseau.code)}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
     const lib = btn.querySelector('span');
     if (lib) lib.textContent = 'Copié';
   } else if (t.closest('[data-lancer-ligne]')) {
     if (!reseau.estHote || reseau.membres.length < 2) return;
     reseau.partieDemarree = true;
+    effacerReactionsUI();
     const noms = {};
     reseau.membres.forEach(m => { noms[m.couleur] = m.nom; });
     etat = creerPartie(reseau.membres.map(m => m.couleur), noms, new Set());
     fermerModale('modaleConfig');
     fermerModale('modaleVictoire');
     document.getElementById('btnFermerConfig').classList.remove('cache');
+    mettreAJourControlesLigne();
     const msg = `Tour de ${nomJoueur(joueurActuel())}.`;
     noter('Partie en ligne démarrée.');
     info(msg);
@@ -771,6 +892,8 @@ document.getElementById('corpsConfig').addEventListener('click', (e) => {
   } else if (t.closest('[data-quitter-salle]')) {
     arreterRouladeInvite();
     fermerReseau();
+    effacerReactionsUI();
+    mettreAJourControlesLigne();
     afficherModaleConfig();
   }
 });
@@ -781,12 +904,65 @@ document.getElementById('corpsConfig').addEventListener('input', (e) => {
   else if (e.target.dataset.nomAmi !== undefined) config.amis[Number(e.target.dataset.nomAmi)].nom = e.target.value;
 });
 
+document.getElementById('btnReactions').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('panneauReactions').classList.toggle('cache');
+});
+
+document.getElementById('panneauReactions').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-reaction]');
+  if (!btn) return;
+  envoyerReaction(Number(btn.dataset.reaction));
+  document.getElementById('panneauReactions').classList.add('cache');
+});
+
+document.addEventListener('click', (e) => {
+  const panneau = document.getElementById('panneauReactions');
+  if (!panneau.classList.contains('cache') && !e.target.closest('#panneauReactions') && !e.target.closest('#btnReactions')) {
+    panneau.classList.add('cache');
+  }
+});
+
 document.getElementById('btnConfigurer').addEventListener('click', () => { afficherModaleConfig(); ouvrirModale('modaleConfig'); });
 document.getElementById('btnFermerConfig').addEventListener('click', () => fermerModale('modaleConfig'));
-document.getElementById('btnRejouerFin').addEventListener('click', () => {
+
+document.getElementById('corpsVictoire').addEventListener('click', (e) => {
+  if (e.target.closest('[data-ouvrir-config]')) {
+    fermerModale('modaleVictoire');
+    afficherModaleConfig();
+    ouvrirModale('modaleConfig');
+    return;
+  }
+  if (!e.target.closest('[data-revanche]')) return;
+
+  if (chronoIA) clearTimeout(chronoIA);
+  arreterRouladeInvite();
+  effacerReactionsUI();
+  cibleEnAttente = null;
+
+  if (reseau.actif) {
+    if (!reseau.estHote || reseau.membres.length < 2) return;
+    const noms = {};
+    reseau.membres.forEach(m => { noms[m.couleur] = m.nom; });
+    etat = creerPartie(reseau.membres.map(m => m.couleur), noms, new Set());
+    fermerModale('modaleVictoire');
+    fermerModale('modaleConfig');
+    mettreAJourControlesLigne();
+    const msg = `Nouvelle manche : tour de ${nomJoueur(joueurActuel())}.`;
+    noter('Nouvelle manche en ligne.');
+    info(msg);
+    afficherTout();
+    diffuserEtatHote(msg);
+    return;
+  }
+
+  etat = creerPartieLocale();
   fermerModale('modaleVictoire');
-  afficherModaleConfig();
-  ouvrirModale('modaleConfig');
+  fermerModale('modaleConfig');
+  noter('Nouvelle manche.');
+  info(`Tour de ${nomJoueur(joueurActuel())}.`);
+  afficherTout();
+  if (etat.ia.has(joueurActuel())) chronoIA = setTimeout(lancerDes, 600);
 });
 document.getElementById('btnSon').addEventListener('click', () => {
   muet = !muet;
@@ -811,6 +987,7 @@ document.querySelectorAll('[data-modale]').forEach(mod => {
 
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  document.getElementById('panneauReactions').classList.add('cache');
   ['modaleHistorique', 'modaleRegles', 'modaleVictoire'].forEach(fermerModale);
   if (!document.getElementById('btnFermerConfig').classList.contains('cache')) fermerModale('modaleConfig');
 });
@@ -845,6 +1022,12 @@ if (typeof ResizeObserver !== 'undefined') {
 
 window.onload = () => {
   COULEURS = construireCouleurs();
+  const codeUrl = normaliserCodeSalle(new URLSearchParams(location.search).get('salle'));
+  if (codeUrl.length === 8) {
+    config.type = 'enligne';
+    config.sousModeLigne = 'rejoindre';
+    config.codeSaisi = formaterCodeSalle(codeUrl);
+  }
   etat = creerPartieLocale();
   afficherModaleConfig();
   afficherTout();

@@ -22,11 +22,11 @@ class TestGestionnaireSalles(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("invalide", err.lower())
 
-        ok2, _ = self.gest.creer("CodeAvecSymbole!1234", "1", FauxSocket())
+        ok2, _ = self.gest.creer("K7M9!4X2", "1", FauxSocket())
         self.assertFalse(ok2)
 
     def test_plafond_quatre_joueurs(self):
-        code = "AbCdEfGh123456789012"
+        code = "K7M9P4X2"
         ok, _ = self.gest.creer(code, "1", FauxSocket())
         self.assertTrue(ok)
         for cid in ["2", "3", "4"]:
@@ -40,14 +40,14 @@ class TestGestionnaireSalles(unittest.TestCase):
         self.assertIn("4", err5)
 
     def test_plafond_salles_simultanees(self):
-        self.assertTrue(self.gest.creer("SalleNumeroUn1234567", "1", FauxSocket())[0])
-        self.assertTrue(self.gest.creer("SalleNumeroDeux12345", "2", FauxSocket())[0])
-        ok, err = self.gest.creer("SalleNumeroTrois1234", "3", FauxSocket())
+        self.assertTrue(self.gest.creer("ABCD2345", "1", FauxSocket())[0])
+        self.assertTrue(self.gest.creer("EFGH6789", "2", FauxSocket())[0])
+        ok, err = self.gest.creer("JKLM2345", "3", FauxSocket())
         self.assertFalse(ok)
         self.assertIn("complet", err.lower())
 
     def test_fermeture_salle_libere_place(self):
-        code = "SalleTemporaire12345"
+        code = "NPQR6789"
         self.gest.creer(code, "1", FauxSocket())
         self.gest.fermer_salle(code)
         self.assertIsNone(self.gest.obtenir(code))

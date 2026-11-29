@@ -49,11 +49,21 @@ function deAleatoire() {
   return Math.floor(Math.random() * 6) + 1;
 }
 
-function genererCodeSalle(longueur = 20) {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+function genererCodeSalle(longueur = 8) {
+  // !fiab : 32 caractères sans ambiguïté (0/O, 1/I/L exclus)
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const buf = new Uint8Array(longueur);
   crypto.getRandomValues(buf);
   return Array.from(buf, b => chars[b % chars.length]).join('');
+}
+
+function normaliserCodeSalle(code) {
+  return String(code ?? '').trim().replace(/[\s-]+/g, '').toUpperCase();
+}
+
+function formaterCodeSalle(code) {
+  const propre = normaliserCodeSalle(code);
+  return propre.length === 8 ? `${propre.slice(0, 4)}-${propre.slice(4)}` : propre;
 }
 
 const copierPions = (p) => p.map(x => ({ ...x }));

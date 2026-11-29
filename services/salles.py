@@ -32,7 +32,8 @@ class GestionnaireSalles:
         return str(self._compteur_id)
 
     def code_valide(self, code):
-        return isinstance(code, str) and 16 <= len(code) <= 32 and code.isalnum()
+        # !fiab : Code de 8 caractères ASCII alphanumériques majuscules
+        return isinstance(code, str) and len(code) == 8 and code.isascii() and code.isalnum() and code == code.upper()
 
     def creer(self, code, client_id, ws):
         if not self.code_valide(code):
