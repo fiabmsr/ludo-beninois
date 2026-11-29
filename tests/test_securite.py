@@ -13,6 +13,7 @@ class TestSecuriteHTTP(AioHTTPTestCase):
     async def test_entetes_securite_sur_accueil(self):
         async with self.client.get("/") as resp:
             self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.headers.get("Cache-Control"), "no-cache")
             self.assertEqual(resp.headers.get("X-Content-Type-Options"), "nosniff")
             self.assertEqual(resp.headers.get("X-Frame-Options"), "DENY")
             self.assertEqual(resp.headers.get("Referrer-Policy"), "same-origin")

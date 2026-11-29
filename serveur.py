@@ -74,6 +74,8 @@ async def middleware_securite(req, handler):
     except Exception:
         resp = page_erreur(500, "Erreur interne", "Une erreur est survenue côté serveur.")
 
+    if not isinstance(resp, web.WebSocketResponse):
+        resp.headers["Cache-Control"] = "no-cache"
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "same-origin"
     resp.headers["X-Frame-Options"] = "DENY"
