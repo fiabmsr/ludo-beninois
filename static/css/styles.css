@@ -81,8 +81,8 @@ a:focus-visible {
 /* !fiab : Barre du haut */
 .barre-haut {
   flex-shrink: 0;
-  height: 46px;
-  padding: 0 10px;
+  height: 40px;
+  padding: 0 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -130,8 +130,8 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 36px;
-  height: 36px;
+  min-width: 34px;
+  height: 34px;
   padding: 0 8px;
   border-radius: 8px;
   font-size: 12px;
@@ -167,17 +167,15 @@ a:focus-visible {
   display: block;
 }
 
-/* !fiab : Bandeau de tour */
+/* !fiab : Bandeau de tour intégré à la scène */
 .barre-statut {
-  flex-shrink: 0;
-  min-height: 30px;
-  padding: 4px 12px;
+  grid-area: statut;
+  min-height: 24px;
+  padding: 2px 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  background: var(--fond-page);
-  border-bottom: 1px solid var(--bordure);
+  gap: 7px;
 }
 
 .message-tour {
@@ -213,7 +211,7 @@ a:focus-visible {
 .zone-jeu {
   flex: 1;
   min-height: 0;
-  padding: 8px;
+  padding: 4px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -221,18 +219,19 @@ a:focus-visible {
 
 .scene-jeu {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-rows: 58px auto 58px;
+  grid-template-columns: 94px minmax(0, 1fr) 94px;
+  grid-template-rows: auto 64px auto 64px;
   column-gap: 6px;
-  row-gap: 8px;
+  row-gap: 6px;
   align-items: center;
 }
 
 .scene-jeu[data-actif="0"],
 .scene-jeu[data-actif="1"] {
   grid-template-areas:
+    "statut statut statut"
     "c0 des c1"
     "plateau plateau plateau"
     "c3 . c2";
@@ -241,15 +240,16 @@ a:focus-visible {
 .scene-jeu[data-actif="2"],
 .scene-jeu[data-actif="3"] {
   grid-template-areas:
+    "statut statut statut"
     "c0 . c1"
     "plateau plateau plateau"
     "c3 des c2";
 }
 
-#coin-0 { grid-area: c0; }
-#coin-1 { grid-area: c1; }
-#coin-2 { grid-area: c2; }
-#coin-3 { grid-area: c3; }
+#coin-0 { grid-area: c0; justify-self: start; margin-left: 6px; }
+#coin-1 { grid-area: c1; justify-self: end; margin-right: 6px; }
+#coin-2 { grid-area: c2; justify-self: end; margin-right: 6px; }
+#coin-3 { grid-area: c3; justify-self: start; margin-left: 6px; }
 #zoneDes { grid-area: des; }
 
 .scene-jeu[data-actif="0"] #zoneDes,
@@ -266,13 +266,13 @@ a:focus-visible {
 .cadre-plateau {
   grid-area: plateau;
   justify-self: center;
-  width: min(calc(100vw - 16px), calc(100dvh - 224px), 520px);
-  height: min(calc(100vw - 16px), calc(100dvh - 224px), 520px);
+  width: min(100vw, calc(100dvh - 216px), 560px);
+  height: min(100vw, calc(100dvh - 216px), 560px);
   aspect-ratio: 1 / 1;
   background: var(--cadre-plateau);
-  border-radius: 4px;
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 .toile-plateau {
@@ -282,9 +282,10 @@ a:focus-visible {
   cursor: pointer;
 }
 
-/* !fiab : Badges joueurs compacts à hauteur stable */
+/* !fiab : Badges joueurs compacts à largeur fixe sur mobile */
 .coin-joueur {
-  height: 58px;
+  width: 88px;
+  height: 64px;
   padding: 6px 8px;
   border-radius: 10px;
   background: var(--surface);
@@ -314,7 +315,7 @@ a:focus-visible {
 .coin-entete {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   max-width: 100%;
 }
@@ -329,7 +330,7 @@ a:focus-visible {
 }
 
 .meta-joueur {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--texte-secondaire);
   white-space: nowrap;
@@ -342,15 +343,15 @@ a:focus-visible {
 
 /* !fiab : Boîtier des dés */
 .boite-des {
-  height: 58px;
-  padding: 5px 7px;
+  height: 64px;
+  padding: 5px 8px;
   border-radius: 10px;
   background: var(--surface);
   border: 2px solid var(--bordure-forte);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .boite-des[data-couleur="0"] { border-color: var(--couleur-vert); }
@@ -368,9 +369,9 @@ a:focus-visible {
 }
 
 .de {
-  width: clamp(36px, 10.5vw, 44px);
-  height: clamp(36px, 10.5vw, 44px);
-  border-radius: 8px;
+  width: clamp(42px, 12.5vw, 50px);
+  height: clamp(42px, 12.5vw, 50px);
+  border-radius: 9px;
   background: var(--surface);
   border: 2px solid #71717a;
   box-shadow: 0 2px 0 #a1a1aa;
@@ -459,20 +460,24 @@ a:focus-visible {
 /* !fiab : Disposition 3 colonnes sur grand écran */
 @media (min-width: 860px) {
   .barre-haut {
-    height: 48px;
+    height: 46px;
+  }
+
+  .barre-statut {
+    min-height: 26px;
   }
 
   .zone-jeu {
-    padding: 12px 18px;
+    padding: 8px 16px;
   }
 
   .scene-jeu {
-    max-width: 1180px;
+    max-width: 1240px;
     height: 100%;
-    grid-template-columns: minmax(168px, 210px) auto minmax(168px, 210px);
-    grid-template-rows: auto 1fr auto;
-    column-gap: 20px;
-    row-gap: 12px;
+    grid-template-columns: minmax(156px, 196px) auto minmax(156px, 196px);
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 16px;
+    row-gap: 8px;
     align-items: center;
     justify-content: center;
   }
@@ -480,6 +485,7 @@ a:focus-visible {
   .scene-jeu[data-actif="0"],
   .scene-jeu[data-actif="3"] {
     grid-template-areas:
+      "statut statut statut"
       "c0 plateau c1"
       "des plateau ."
       "c3 plateau c2";
@@ -488,9 +494,18 @@ a:focus-visible {
   .scene-jeu[data-actif="1"],
   .scene-jeu[data-actif="2"] {
     grid-template-areas:
+      "statut statut statut"
       "c0 plateau c1"
       ". plateau des"
       "c3 plateau c2";
+  }
+
+  #coin-0,
+  #coin-1,
+  #coin-2,
+  #coin-3 {
+    justify-self: stretch;
+    margin: 0;
   }
 
   .scene-jeu[data-actif="0"] #zoneDes,
@@ -506,13 +521,15 @@ a:focus-visible {
   }
 
   .cadre-plateau {
-    width: min(calc(100dvh - 114px), calc(100vw - 420px), 740px);
-    height: min(calc(100dvh - 114px), calc(100vw - 420px), 740px);
+    width: min(calc(100dvh - 104px), calc(100vw - 372px), 800px);
+    height: min(calc(100dvh - 104px), calc(100vw - 372px), 800px);
+    border-radius: 4px;
   }
 
   .coin-joueur {
+    width: auto;
     height: auto;
-    min-height: 68px;
+    min-height: 66px;
     padding: 10px 12px;
   }
 
@@ -554,17 +571,17 @@ a:focus-visible {
 /* !fiab : Mobile en mode paysage (hauteur réduite) */
 @media (orientation: landscape) and (max-height: 620px) {
   .barre-haut {
-    height: 38px;
+    height: 36px;
   }
 
   .btn-barre {
-    height: 30px;
-    min-width: 30px;
+    height: 28px;
+    min-width: 28px;
   }
 
   .barre-statut {
-    min-height: 24px;
-    padding: 2px 10px;
+    min-height: 20px;
+    padding: 0 8px;
   }
 
   .message-tour {
@@ -572,21 +589,22 @@ a:focus-visible {
   }
 
   .zone-jeu {
-    padding: 6px 10px;
+    padding: 4px 10px;
   }
 
   .scene-jeu {
     max-width: 100%;
     height: 100%;
-    grid-template-columns: minmax(126px, 165px) auto minmax(126px, 165px);
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(120px, 160px) auto minmax(120px, 160px);
+    grid-template-rows: auto auto 1fr auto;
     column-gap: 10px;
-    row-gap: 6px;
+    row-gap: 4px;
   }
 
   .scene-jeu[data-actif="0"],
   .scene-jeu[data-actif="3"] {
     grid-template-areas:
+      "statut statut statut"
       "c0 plateau c1"
       "des plateau ."
       "c3 plateau c2";
@@ -595,9 +613,18 @@ a:focus-visible {
   .scene-jeu[data-actif="1"],
   .scene-jeu[data-actif="2"] {
     grid-template-areas:
+      "statut statut statut"
       "c0 plateau c1"
       ". plateau des"
       "c3 plateau c2";
+  }
+
+  #coin-0,
+  #coin-1,
+  #coin-2,
+  #coin-3 {
+    justify-self: stretch;
+    margin: 0;
   }
 
   .scene-jeu[data-actif="0"] #zoneDes,
@@ -613,14 +640,16 @@ a:focus-visible {
   }
 
   .cadre-plateau {
-    width: min(calc(100dvh - 80px), calc(100vw - 290px));
-    height: min(calc(100dvh - 80px), calc(100vw - 290px));
+    width: min(calc(100dvh - 76px), calc(100vw - 280px));
+    height: min(calc(100dvh - 76px), calc(100vw - 280px));
+    border-radius: 3px;
   }
 
   .coin-joueur {
+    width: auto;
     height: auto;
-    min-height: 46px;
-    padding: 5px 8px;
+    min-height: 44px;
+    padding: 4px 8px;
   }
 
   .coin-joueur.aligne-droite {

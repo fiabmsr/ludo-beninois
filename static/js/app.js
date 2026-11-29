@@ -5,6 +5,7 @@ let audio = null;
 let muet = false;
 let etat = null;
 let chronoIA = null;
+let chronoRouladeInvite = null;
 let deChoisi = 0;
 let pulsation = 0;
 let dernierRendu = 0;
@@ -142,6 +143,29 @@ function afficherTout() {
   dessiner();
 }
 
+// !fiab : Animation locale des dés chez les invités en attendant le résultat de l'hôte
+function arreterRouladeInvite() {
+  if (chronoRouladeInvite) {
+    clearInterval(chronoRouladeInvite);
+    chronoRouladeInvite = null;
+  }
+  enRoulade = false;
+}
+
+function demarrerRouladeInvite() {
+  if (!etat) return;
+  arreterRouladeInvite();
+  enRoulade = true;
+  let tours = 0;
+  chronoRouladeInvite = setInterval(() => {
+    etat.des = [deAleatoire(), deAleatoire()];
+    bip(220 + tours * 35, 0.04, 'triangle');
+    afficherCoins();
+    tours++;
+    if (tours >= 16) arreterRouladeInvite();
+  }, 65);
+}
+
 // !fiab : Seul l'hôte choisit sa couleur ; les invités reçoivent l'opposé puis les coins restants
 function reattribuerCouleursSalon() {
   if (!reseau.membres.length) return;
@@ -181,6 +205,7 @@ function traiterMessageServeur(msg) {
   }
 
   if (msg.type === 'salle_fermee') {
+    arreterRouladeInvite();
     info(msg.message);
     fermerReseau();
     afficherModaleConfig();
@@ -239,7 +264,10 @@ function traiterMessageServeur(msg) {
       const moi = reseau.membres.find(m => m.clientId === reseau.clientId);
       if (moi) reseau.maCouleur = moi.couleur;
       afficherModaleConfig();
+    } else if (p.action === 'roulade_debut') {
+      demarrerRouladeInvite();
     } else if (p.action === 'etat') {
+      arreterRouladeInvite();
       reseau.partieDemarree = true;
       etat = { ...p.etat, ia: new Set() };
       deChoisi = p.deChoisi ?? 0;
@@ -314,6 +342,7 @@ function creerPartieLocale() {
 function lancerDes() {
   if (etat.phase !== 'lancer' || enRoulade) return;
   enRoulade = true;
+  if (reseau.actif && reseau.estHote) diffuserSalle({ action: 'roulade_debut' });
   const j = joueurActuel();
   let tours = 0;
 
@@ -668,9 +697,9 @@ document.getElementById('corpsConfig').addEventListener('click', (e) => {
     reseau.erreur = '';
     afficherModaleConfig();
   } else if (t.closest('[data-demarrer-local]')) {
+    arreterRouladeInvite();
     fermerReseau();
     if (chronoIA) clearTimeout(chronoIA);
-    enRoulade = false;
     cibleEnAttente = null;
     etat = creerPartieLocale();
     fermerModale('modaleConfig');
@@ -719,6 +748,7 @@ document.getElementById('corpsConfig').addEventListener('click', (e) => {
     afficherTout();
     diffuserEtatHote(msg);
   } else if (t.closest('[data-quitter-salle]')) {
+    arreterRouladeInvite();
     fermerReseau();
     afficherModaleConfig();
   }

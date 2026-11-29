@@ -33,6 +33,11 @@ function echapperHtml(texte) {
     .replace(/'/g, '&#39;');
 }
 
+function formaterNomCourt(nom) {
+  const propre = String(nom ?? '').trim();
+  return propre.length > 4 ? `${propre.slice(0, 4)}...` : propre;
+}
+
 function ouvrirModale(id) {
   document.getElementById(id).classList.remove('cache');
 }
@@ -91,8 +96,10 @@ function afficherCoinsEtDes(etatJeu, couleurs, actif, deChoisi, enRoulade, peutA
     el.classList.toggle('inactif', !present);
     el.classList.toggle('tour', estActif);
 
-    const nomAffiche = present ? echapperHtml(etatJeu.noms[col.id] || col.nom) : col.nom;
+    const nomComplet = present ? (etatJeu.noms[col.id] || col.nom) : col.nom;
+    const nomAffiche = echapperHtml(formaterNomCourt(nomComplet));
     const metaAffiche = present ? `${faits}/4` : 'Libre';
+    el.setAttribute('title', nomComplet);
     el.innerHTML =
       `<div class="coin-entete">` +
       `<span class="pastille" data-couleur="${col.id}"></span>` +

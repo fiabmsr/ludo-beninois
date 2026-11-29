@@ -7,7 +7,7 @@ const cacheFondPlateau = {
 
 function metriquesToile(toile) {
   const taille = toile.width;
-  const marge = taille * 0.065;
+  const marge = taille * 0.016;
   const grille = taille - marge * 2;
   return { taille, marge, grille, casePx: grille / 15 };
 }
@@ -105,7 +105,7 @@ function obtenirFondStatique(toile, etatJeu, couleurs) {
 
   ctx.fillStyle = fondCadre;
   ctx.fillRect(0, 0, taille, taille);
-  const bord = taille * 0.045;
+  const bord = taille * 0.011;
   ctx.fillStyle = surface;
   ctx.fillRect(bord, bord, taille - bord * 2, taille - bord * 2);
 
@@ -195,21 +195,22 @@ function obtenirFondStatique(toile, etatJeu, couleurs) {
   ctx.fillText('LUDO', marge + 7.5 * casePx, marge + 7.32 * casePx);
   ctx.fillText('GAME', marge + 7.5 * casePx, marge + 7.72 * casePx);
 
-  // !fiab : Flèches de parcours (8 droites + 4 diagonales au centre)
-  const hl = casePx * 0.26;
-  dessinerFleche(ctx, taille, marge + 0.35 * casePx, marge + 7.5 * casePx, marge + 1.45 * casePx, marge + 7.5 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 1.35 * casePx, marge + 6.5 * casePx, marge + 2.45 * casePx, marge + 6.5 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 7.5 * casePx, marge + 0.35 * casePx, marge + 7.5 * casePx, marge + 1.45 * casePx, hl);
+  // !fiab : Flèches de parcours symétriques (8 droites + 4 diagonales au centre)
+  const hl = casePx * 0.24;
+  const hlDiag = casePx * 0.21;
+  dessinerFleche(ctx, taille, marge + 0.38 * casePx, marge + 7.5 * casePx, marge + 1.45 * casePx, marge + 7.5 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 2.2 * casePx, marge + 6.5 * casePx, marge + 3.25 * casePx, marge + 6.5 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 7.5 * casePx, marge + 0.38 * casePx, marge + 7.5 * casePx, marge + 1.45 * casePx, hl);
   dessinerFleche(ctx, taille, marge + 8.5 * casePx, marge + 2.2 * casePx, marge + 8.5 * casePx, marge + 3.25 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 14.65 * casePx, marge + 7.5 * casePx, marge + 13.55 * casePx, marge + 7.5 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 12.75 * casePx, marge + 8.5 * casePx, marge + 11.65 * casePx, marge + 8.5 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 7.5 * casePx, marge + 14.65 * casePx, marge + 7.5 * casePx, marge + 13.55 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 6.5 * casePx, marge + 12.75 * casePx, marge + 6.5 * casePx, marge + 11.65 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 14.62 * casePx, marge + 7.5 * casePx, marge + 13.55 * casePx, marge + 7.5 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 12.8 * casePx, marge + 8.5 * casePx, marge + 11.75 * casePx, marge + 8.5 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 7.5 * casePx, marge + 14.62 * casePx, marge + 7.5 * casePx, marge + 13.55 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 6.5 * casePx, marge + 12.8 * casePx, marge + 6.5 * casePx, marge + 11.75 * casePx, hl);
 
-  dessinerFleche(ctx, taille, marge + 5.55 * casePx, marge + 6.45 * casePx, marge + 6.45 * casePx, marge + 5.55 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 8.55 * casePx, marge + 5.55 * casePx, marge + 9.45 * casePx, marge + 6.45 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 9.45 * casePx, marge + 8.55 * casePx, marge + 8.55 * casePx, marge + 9.45 * casePx, hl);
-  dessinerFleche(ctx, taille, marge + 6.45 * casePx, marge + 9.45 * casePx, marge + 5.55 * casePx, marge + 8.55 * casePx, hl);
+  dessinerFleche(ctx, taille, marge + 5.64 * casePx, marge + 6.36 * casePx, marge + 6.36 * casePx, marge + 5.64 * casePx, hlDiag);
+  dessinerFleche(ctx, taille, marge + 8.64 * casePx, marge + 5.64 * casePx, marge + 9.36 * casePx, marge + 6.36 * casePx, hlDiag);
+  dessinerFleche(ctx, taille, marge + 9.36 * casePx, marge + 8.64 * casePx, marge + 8.64 * casePx, marge + 9.36 * casePx, hlDiag);
+  dessinerFleche(ctx, taille, marge + 6.36 * casePx, marge + 9.36 * casePx, marge + 5.64 * casePx, marge + 8.64 * casePx, hlDiag);
 
   ctx.strokeStyle = ligne;
   ctx.lineWidth = Math.max(2, taille * 0.003);
@@ -228,18 +229,19 @@ function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation,
 
   ctx.drawImage(obtenirFondStatique(toile, etatJeu, couleurs), 0, 0);
 
-  // !fiab : Bordure de la maison active
+  // !fiab : Bordure intérieure nette sur la maison active
   if (etatJeu.phase !== 'fin' && couleurs[actif]) {
     const [mr, mc] = couleurs[actif].maison;
     const x = marge + mc * casePx;
     const y = marge + mr * casePx;
     const w = 6 * casePx;
-    const ep = Math.max(4, taille * 0.0085);
-    const alpha = 0.45 + 0.4 * Math.sin(pulsation);
+    const retrait = casePx * 0.28;
+    const ep = Math.max(3, casePx * 0.11);
+    const alpha = 0.55 + 0.4 * Math.sin(pulsation);
     ctx.save();
     ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
     ctx.lineWidth = ep;
-    ctx.strokeRect(x + ep * 0.55, y + ep * 0.55, w - ep * 1.1, w - ep * 1.1);
+    ctx.strokeRect(x + retrait, y + retrait, w - retrait * 2, w - retrait * 2);
     ctx.restore();
   }
 
@@ -265,7 +267,7 @@ function dessinerPlateauComplet(toile, ctx, etatJeu, couleurs, actif, pulsation,
   for (const pion of etatJeu.pions) {
     if (pion.zone === 'fini') continue;
     const { x, y } = posEcran(toile, etatJeu, couleurs, pion);
-    const rad = casePx * (pion.zone === 'prison' ? 0.27 : 0.35);
+    const rad = casePx * (pion.zone === 'prison' ? 0.28 : 0.37);
 
     if (idsCapturables.has(pion.id)) {
       const halo = rad + casePx * (0.14 + 0.04 * Math.sin(pulsation * 1.3));
